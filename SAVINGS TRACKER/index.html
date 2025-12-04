@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Savings Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS Variables for Theme */
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --secondary: #10b981;
+            --secondary-light: #34d399;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-light: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Dark Theme */
+        .dark-mode {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            --shadow-light: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: var(--transition);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--card-bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-light);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 10px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-light);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-light);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stat-title {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.daily { background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
+        .stat-icon.weekly { background: linear-gradient(135deg, var(--secondary), var(--secondary-light)); }
+        .stat-icon.monthly { background: linear-gradient(135deg, var(--accent), #fbbf24); }
+        .stat-icon.streak { background: linear-gradient(135deg, #ec4899, #d946ef); }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-subtext {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Input Form */
+        .input-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border);
+        }
+
+        .input-card h2 {
+            margin-bottom: 24px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-card h2 i {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .amount-input {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .amount-input .currency {
+            position: absolute;
+            left: 16px;
+            font-weight: 600;
+            color: var(--text-light);
+            z-index: 1;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 16px 16px 40px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .date-display {
+            background: var(--bg);
+            padding: 16px;
+            border-radius: var(--radius);
+            text-align: center;
+            font-weight: 500;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Recent Entries */
+        .recent-entries {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border);
+        }
+
+        .recent-entries h2 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .entries-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .entry-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .entry-item:hover {
+            transform: translateX(5px);
+            border-color: var(--primary-light);
+        }
+
+        .entry-date {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .entry-amount {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border);
+        }
+
+        .chart-container h2 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+
+        /* History Section */
+        .history-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-table th {
+            font-weight: 600;
+            color: var(--text-light);
+            background: var(--bg);
+        }
+
+        .history-table tr:hover {
+            background: var(--bg);
+        }
+
+        .total-row {
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.1) !important;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            color: var(--border);
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+            gap: 5px;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-light);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive Design */
+        @media (min-width: 768px) {
+            .main-content {
+                grid-template-columns: 2fr 1fr;
+            }
+            
+            .input-card {
+                grid-column: 1;
+            }
+            
+            .recent-entries {
+                grid-column: 2;
+                grid-row: 1;
+            }
+            
+            .stats-grid {
+                grid-column: 1 / -1;
+            }
+            
+            .chart-container {
+                grid-column: 1;
+            }
+            
+            .history-section {
+                grid-column: 2;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-value {
+                font-size: 2rem;
+            }
+            
+            .history-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .filter-controls {
+                width: 100%;
+            }
+            
+            .filter-btn {
+                flex: 1;
+                text-align: center;
+            }
+            
+            .history-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            padding: 15px 0;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+    <!-- Add this at the very beginning of your existing index.html -->
+<script src="auth.js"></script>
+<script>
+    // Check if user is logged in
+    if (!Auth.isLoggedIn()) {
+        window.location.href = 'auth.html';
+    }
+    
+    // Add logout button to your existing header
+    document.addEventListener('DOMContentLoaded', function() {
+        // Create logout button
+        const logoutBtn = document.createElement('button');
+        logoutBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> Logout';
+        logoutBtn.style.cssText = `
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        `;
+        
+        logoutBtn.addEventListener('mouseenter', function() {
+            this.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+            this.style.borderColor = '#ef4444';
+            this.style.color = '#ef4444';
+        });
+        
+        logoutBtn.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = 'transparent';
+            this.style.borderColor = 'var(--border)';
+            this.style.color = 'var(--text)';
+        });
+        
+        logoutBtn.addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                Auth.logout();
+            }
+        });
+        
+        // Add logout button to header (adjust selector based on your existing header)
+        const headerContent = document.querySelector('.header-content');
+        if (headerContent) {
+            headerContent.appendChild(logoutBtn);
+        }
+        
+        // Show current user's name
+        const user = Auth.getCurrentUser();
+        if (user) {
+            const logo = document.querySelector('.logo');
+            if (logo) {
+                const userName = document.createElement('div');
+                userName.textContent = `Welcome, ${user.name.split(' ')[0]}!`;
+                userName.style.cssText = `
+                    font-size: 0.9rem;
+                    color: var(--text-light);
+                    margin-top: 4px;
+                    font-weight: 500;
+                `;
+                logo.appendChild(userName);
+            }
+        }
+    });
+</script>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <h1>Daily Savings Tracker</h1>
+                </div>
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                    <span>Dark Mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">Dashboard</button>
+            <button class="nav-tab" data-tab="history">History</button>
+            <button class="nav-tab" data-tab="goals">Goals</button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <div class="main-content">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h3 class="stat-title">Today's Savings</h3>
+                            <div class="stat-icon daily">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="todayAmount">₱0.00</div>
+                        <p class="stat-subtext">Enter today's savings below</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h3 class="stat-title">Weekly Total</h3>
+                            <div class="stat-icon weekly">
+                                <i class="fas fa-calendar-week"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="weeklyTotal">₱0.00</div>
+                        <p class="stat-subtext">Last 7 days</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h3 class="stat-title">Monthly Total</h3>
+                            <div class="stat-icon monthly">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="monthlyTotal">₱0.00</div>
+                        <p class="stat-subtext">This month</p>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <h3 class="stat-title">Savings Streak</h3>
+                            <div class="stat-icon streak">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="streakCount">0 days</div>
+                        <p class="stat-subtext">Consecutive saving days</p>
+                    </div>
+                </div>
+
+                <!-- Input Form -->
+                <div class="input-card">
+                    <h2><i class="fas fa-plus-circle"></i> Add Daily Savings</h2>
+                    <div class="form-group">
+                        <label for="amount">Amount Saved Today (₱)</label>
+                        <div class="amount-input">
+                            <span class="currency">₱</span>
+                            <input type="number" id="amount" class="form-input" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Date</label>
+                        <div class="date-display" id="currentDate">
+                            Loading date...
+                        </div>
+                    </div>
+                    
+                    <button class="btn" id="saveButton">
+                        <i class="fas fa-save"></i>
+                        Save Today's Amount
+                    </button>
+                </div>
+
+                <!-- Recent Entries -->
+                <div class="recent-entries">
+                    <h2><i class="fas fa-history"></i> Recent Entries</h2>
+                    <div class="entries-list" id="entriesList">
+                        <!-- Recent entries will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-container">
+                    <h2><i class="fas fa-chart-line"></i> Weekly Overview</h2>
+                    <div class="chart-wrapper">
+                        <canvas id="savingsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- History Preview -->
+                <div class="history-section">
+                    <div class="history-header">
+                        <h2><i class="fas fa-list-alt"></i> Monthly Summary</h2>
+                        <div class="filter-controls">
+                            <button class="filter-btn active" data-filter="month">This Month</button>
+                            <button class="filter-btn" data-filter="all">All Time</button>
+                        </div>
+                    </div>
+                    <div id="monthlySummary">
+                        <!-- Monthly summary will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div class="tab-content" id="history">
+            <div class="history-section">
+                <div class="history-header">
+                    <h2><i class="fas fa-history"></i> Savings History</h2>
+                    <div class="filter-controls">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="week">This Week</button>
+                        <button class="filter-btn" data-filter="month">This Month</button>
+                        <button class="filter-btn" data-filter="year">This Year</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Amount (₱)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <!-- History will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goals Tab -->
+        <div class="tab-content" id="goals">
+            <div class="stats-grid">
+                <div class="input-card">
+                    <h2><i class="fas fa-bullseye"></i> Set Monthly Goal</h2>
+                    <div class="form-group">
+                        <label for="goalAmount">Target Amount (₱)</label>
+                        <div class="amount-input">
+                            <span class="currency">₱</span>
+                            <input type="number" id="goalAmount" class="form-input" placeholder="5000.00" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <button class="btn" id="setGoalButton">
+                        <i class="fas fa-target"></i>
+                        Set Monthly Goal
+                    </button>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <h3 class="stat-title">Monthly Goal Progress</h3>
+                        <div class="stat-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="goalProgress">0%</div>
+                    <p class="stat-subtext" id="goalText">No goal set</p>
+                    <div style="margin-top: 15px; background: var(--border); height: 10px; border-radius: 5px;">
+                        <div id="goalBar" style="width: 0%; height: 100%; background: linear-gradient(to right, var(--primary), var(--secondary)); border-radius: 5px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            Daily Savings Tracker • Track your financial progress • <span id="totalSavings">Total Savings: ₱0.00</span>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Chart
+        let savingsChart;
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            updateCurrentDate();
+            
+            // Initialize UI
+            updateDashboard();
+            loadRecentEntries();
+            loadHistory();
+            updateMonthlySummary();
+            updateGoalProgress();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Initialize chart
+            initChart();
+        });
+
+        // Event Listeners
+        function setupEventListeners() {
+            // Save button
+            document.getElementById('saveButton').addEventListener('click', saveDailyAmount);
+            
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            // Navigation tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+            
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (this.closest('#history')) {
+                        loadHistory(this.dataset.filter);
+                    } else if (this.closest('#dashboard')) {
+                        updateMonthlySummary(this.dataset.filter);
+                    }
+                });
+            });
+            
+            // Set goal button
+            document.getElementById('setGoalButton').addEventListener('click', setMonthlyGoal);
+            
+            // Allow pressing Enter in amount input
+            document.getElementById('amount').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    saveDailyAmount();
+                }
+            });
+        }
+
+        // Update current date display
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // Save daily amount
+        function saveDailyAmount() {
+            const amountInput = document.getElementById('amount');
+            const amount = parseFloat(amountInput.value);
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount greater than 0');
+                amountInput.focus();
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Get existing savings
+            let savings = Auth.getUserSavings();
+            
+            // Check if entry for today already exists
+            const existingIndex = savings.findIndex(entry => entry.date === today);
+            
+            if (existingIndex >= 0) {
+                // Update existing entry
+                savings[existingIndex].amount = amount;
+            } else {
+                // Add new entry
+                savings.push({
+                    date: today,
+                    amount: amount
+                });
+            }
+            
+            // Save to localStorage
+            Auth.saveUserSavings(savings);
+            
+            // Clear input
+            amountInput.value = '';
+            
+            // Update UI
+            updateDashboard();
+            loadRecentEntries();
+            loadHistory();
+            updateMonthlySummary();
+            updateChart();
+            updateGoalProgress();
+            
+            // Show success animation
+            document.getElementById('saveButton').classList.add('pulse');
+            setTimeout(() => {
+                document.getElementById('saveButton').classList.remove('pulse');
+            }, 1000);
+            
+            // Focus back on input
+            amountInput.focus();
+        }
+
+        // Update dashboard stats
+        function updateDashboard() {
+            const savings = Auth.getUserSavings();
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Today's amount
+            const todayEntry = savings.find(entry => entry.date === today);
+            const todayAmount = todayEntry ? todayEntry.amount : 0;
+            document.getElementById('todayAmount').textContent = `₱${todayAmount.toFixed(2)}`;
+            
+            // Weekly total (last 7 days)
+            const weeklyTotal = calculateWeeklyTotal(savings);
+            document.getElementById('weeklyTotal').textContent = `₱${weeklyTotal.toFixed(2)}`;
+            
+            // Monthly total (current month)
+            const monthlyTotal = calculateMonthlyTotal(savings);
+            document.getElementById('monthlyTotal').textContent = `₱${monthlyTotal.toFixed(2)}`;
+            
+            // Streak count
+            const streak = calculateStreak(savings);
+            document.getElementById('streakCount').textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
+            
+            // Total savings in footer
+            const total = savings.reduce((sum, entry) => sum + entry.amount, 0);
+            document.getElementById('totalSavings').textContent = `Total Savings: ₱${total.toFixed(2)}`;
+        }
+
+        // Calculate weekly total (last 7 days)
+        function calculateWeeklyTotal(savings) {
+            const today = new Date();
+            const lastWeek = new Date(today);
+            lastWeek.setDate(today.getDate() - 7);
+            
+            return savings.reduce((total, entry) => {
+                const entryDate = new Date(entry.date);
+                if (entryDate >= lastWeek && entryDate <= today) {
+                    return total + entry.amount;
+                }
+                return total;
+            }, 0);
+        }
+
+        // Calculate monthly total (current month)
+        function calculateMonthlyTotal(savings) {
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentMonth = today.getMonth();
+            
+            return savings.reduce((total, entry) => {
+                const entryDate = new Date(entry.date);
+                if (entryDate.getFullYear() === currentYear && entryDate.getMonth() === currentMonth) {
+                    return total + entry.amount;
+                }
+                return total;
+            }, 0);
+        }
+
+        // Calculate savings streak
+        function calculateStreak(savings) {
+            if (savings.length === 0) return 0;
+            
+            // Sort by date descending
+            savings.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            let streak = 0;
+            const today = new Date();
+            
+            // Check if saved today
+            const todayStr = today.toISOString().split('T')[0];
+            if (savings[0].date === todayStr) {
+                streak = 1;
+                
+                // Check consecutive days backwards
+                let checkDate = new Date(today);
+                for (let i = 1; i < savings.length; i++) {
+                    checkDate.setDate(checkDate.getDate() - 1);
+                    const checkDateStr = checkDate.toISOString().split('T')[0];
+                    
+                    if (savings[i].date === checkDateStr) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            
+            return streak;
+        }
+
+        // Load recent entries
+        function loadRecentEntries() {
+            const savings = Auth.getUserSavings();
+            const entriesList = document.getElementById('entriesList');
+            
+            if (savings.length === 0) {
+                entriesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-coins"></i>
+                        <p>No savings recorded yet</p>
+                        <p>Start by entering your first daily savings above!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by date descending (newest first)
+            savings.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Take only last 5 entries
+            const recentEntries = savings.slice(0, 5);
+            
+            entriesList.innerHTML = recentEntries.map(entry => {
+                const date = new Date(entry.date);
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                
+                return `
+                    <div class="entry-item">
+                        <div class="entry-date">${formattedDate}</div>
+                        <div class="entry-amount">₱${entry.amount.toFixed(2)}</div>
+                        <div class="entry-actions">
+                            <button class="delete-btn" onclick="deleteEntry('${entry.date}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load history table
+        function loadHistory(filter = 'all') {
+            let savings = Auth.getUserSavings();
+            const historyTable = document.getElementById('historyTable');
+            
+            if (savings.length === 0) {
+                historyTable.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <i class="fas fa-coins"></i>
+                            <p>No savings history yet</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Apply filter
+            const today = new Date();
+            if (filter === 'week') {
+                const lastWeek = new Date(today);
+                lastWeek.setDate(today.getDate() - 7);
+                savings = savings.filter(entry => new Date(entry.date) >= lastWeek);
+            } else if (filter === 'month') {
+                const currentYear = today.getFullYear();
+                const currentMonth = today.getMonth();
+                savings = savings.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate.getFullYear() === currentYear && 
+                           entryDate.getMonth() === currentMonth;
+                });
+            } else if (filter === 'year') {
+                const currentYear = today.getFullYear();
+                savings = savings.filter(entry => {
+                    const entryDate = new Date(entry.date);
+                    return entryDate.getFullYear() === currentYear;
+                });
+            }
+            
+            // Sort by date descending
+            savings.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Calculate total for filtered results
+            const total = savings.reduce((sum, entry) => sum + entry.amount, 0);
+            
+            // Generate table rows
+            historyTable.innerHTML = savings.map(entry => {
+                const date = new Date(entry.date);
+                const dayOfWeek = date.toLocaleDateString('en-US', { weekday: 'short' });
+                const formattedDate = date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                
+                return `
+                    <tr>
+                        <td>${formattedDate}</td>
+                        <td>${dayOfWeek}</td>
+                        <td><strong>₱${entry.amount.toFixed(2)}</strong></td>
+                        <td>
+                            <button class="delete-btn" onclick="deleteEntry('${entry.date}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            // Add total row
+            historyTable.innerHTML += `
+                <tr class="total-row">
+                    <td colspan="2"><strong>Total</strong></td>
+                    <td><strong>₱${total.toFixed(2)}</strong></td>
+                    <td></td>
+                </tr>
+            `;
+        }
+
+        // Update monthly summary
+        function updateMonthlySummary(filter = 'month') {
+            const monthlySummary = document.getElementById('monthlySummary');
+            let savings = Auth.getUserSavings();
+            
+            if (filter === 'all') {
+                // Calculate total savings
+                const total = savings.reduce((sum, entry) => sum + entry.amount, 0);
+                monthlySummary.innerHTML = `
+                    <div class="stat-card" style="margin: 0; border: none;">
+                        <div class="stat-value">₱${total.toFixed(2)}</div>
+                        <p class="stat-subtext">Total savings all time</p>
+                        <p style="margin-top: 10px; color: var(--text-light); font-size: 0.9rem;">
+                            ${savings.length} days of saving
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // For current month
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentMonth = today.getMonth();
+            
+            const monthlySavings = savings.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getFullYear() === currentYear && 
+                       entryDate.getMonth() === currentMonth;
+            });
+            
+            if (monthlySavings.length === 0) {
+                monthlySummary.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar"></i>
+                        <p>No savings this month yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const monthlyTotal = monthlySavings.reduce((sum, entry) => sum + entry.amount, 0);
+            const avgPerDay = monthlyTotal / monthlySavings.length;
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const daysLeft = daysInMonth - today.getDate();
+            const projectedTotal = monthlyTotal + (avgPerDay * daysLeft);
+            
+            monthlySummary.innerHTML = `
+                <div class="stat-card" style="margin: 0; border: none;">
+                    <div class="stat-value">₱${monthlyTotal.toFixed(2)}</div>
+                    <p class="stat-subtext">Saved this month (${monthlySavings.length} days)</p>
+                    
+                    <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                        <div>
+                            <div style="font-size: 1.2rem; font-weight: 600; color: var(--primary);">₱${avgPerDay.toFixed(2)}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">Average per day</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.2rem; font-weight: 600; color: var(--secondary);">₱${projectedTotal.toFixed(2)}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">Projected month end</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Delete an entry
+        function deleteEntry(date) {
+            if (!confirm('Are you sure you want to delete this entry?')) return;
+            
+            let savings = Auth.getUserSavings();
+            savings = savings.filter(entry => entry.date !== date);
+            Auth.saveUserSavings(savings);
+            
+            // Update UI
+            updateDashboard();
+            loadRecentEntries();
+            loadHistory();
+            updateMonthlySummary();
+            updateChart();
+            updateGoalProgress();
+        }
+
+        // Toggle dark/light theme
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const themeToggle = document.getElementById('themeToggle');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i><span>Light Mode</span>';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i><span>Dark Mode</span>';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Update tab buttons
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === tabId) tab.classList.add('active');
+            });
+            
+            // Show selected tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+                if (content.id === tabId) content.classList.add('active');
+            });
+            
+            // Update data if needed
+            if (tabId === 'history') {
+                loadHistory();
+            } else if (tabId === 'goals') {
+                updateGoalProgress();
+            }
+        }
+
+        // Initialize chart
+        function initChart() {
+            const ctx = document.getElementById('savingsChart').getContext('2d');
+            
+            // Get last 7 days data
+            const last7Days = getLast7DaysData();
+            
+            savingsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last7Days.labels,
+                    datasets: [{
+                        label: 'Daily Savings (₱)',
+                        data: last7Days.data,
+                        borderColor: 'rgb(79, 70, 229)',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: 'rgb(79, 70, 229)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text')
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--border')
+                            },
+                            ticks: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-light')
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--border')
+                            },
+                            ticks: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-light'),
+                                callback: function(value) {
+                                    return '₱' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update chart with latest data
+        function updateChart() {
+            const last7Days = getLast7DaysData();
+            
+            if (savingsChart) {
+                savingsChart.data.labels = last7Days.labels;
+                savingsChart.data.datasets[0].data = last7Days.data;
+                savingsChart.update();
+            }
+        }
+
+        // Get last 7 days data for chart
+        function getLast7DaysData() {
+            const savings = Auth.getUserSavings();
+            const today = new Date();
+            const labels = [];
+            const data = [];
+            
+            // Create a map of date to amount for easy lookup
+            const savingsMap = {};
+            savings.forEach(entry => {
+                savingsMap[entry.date] = entry.amount;
+            });
+            
+            // Generate last 7 days
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                // Format label (e.g., "Mon 15")
+                const label = date.toLocaleDateString('en-US', { 
+                    weekday: 'short', 
+                    day: 'numeric' 
+                });
+                labels.push(label);
+                
+                // Get amount for this date
+                data.push(savingsMap[dateStr] || 0);
+            }
+            
+            return { labels, data };
+        }
+
+        // Set monthly goal
+        function setMonthlyGoal() {
+            const goalAmountInput = document.getElementById('goalAmount');
+            const goalAmount = parseFloat(goalAmountInput.value);
+            
+            if (!goalAmount || goalAmount <= 0) {
+                alert('Please enter a valid goal amount');
+                return;
+            }
+            
+            Auth.saveUserGoal(goalAmount);
+            alert(`Monthly goal set to ₱${goalAmount.toFixed(2)}`);
+            goalAmountInput.value = '';
+            updateGoalProgress();
+        }
+
+        // Update goal progress
+        function updateGoalProgress() {
+            const monthlyGoal = Auth.getUserGoal();
+            const monthlyTotal = calculateMonthlyTotal(Auth.getUserSavings());
+            
+            const goalProgress = document.getElementById('goalProgress');
+            const goalText = document.getElementById('goalText');
+            const goalBar = document.getElementById('goalBar');
+            
+            if (monthlyGoal === 0) {
+                goalProgress.textContent = '0%';
+                goalText.textContent = 'No goal set';
+                goalBar.style.width = '0%';
+                return;
+            }
+            
+            const progress = Math.min((monthlyTotal / monthlyGoal) * 100, 100);
+            goalProgress.textContent = `${progress.toFixed(1)}%`;
+            goalText.textContent = `₱${monthlyTotal.toFixed(2)} of ₱${monthlyGoal.toFixed(2)}`;
+            goalBar.style.width = `${progress}%`;
+        }
+
+        // Load saved theme preference
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i><span>Light Mode</span>';
+            }
+        }
+
+        // Load theme on page load
+        loadTheme();
+
+        // Add sample data button for demo (hidden in final version)
+        function addSampleData() {
+            if (Auth.getUserSavings().length === 0) {
+                const sampleData = [];
+                const today = new Date();
+                
+                for (let i = 30; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() - i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    
+                    // Random amount between 50 and 300
+                    const amount = Math.floor(Math.random() * 251) + 50;
+                    
+                    // Skip some days randomly to make it realistic
+                    if (Math.random() > 0.2) {
+                        sampleData.push({
+                            date: dateStr,
+                            amount: amount
+                        });
+                    }
+                }
+                
+                Auth.saveUserSavings(sampleData);
+                Auth.saveUserGoal(5000);
+                
+                // Update UI
+                updateDashboard();
+                loadRecentEntries();
+                loadHistory();
+                updateMonthlySummary();
+                updateChart();
+                updateGoalProgress();
+                
+                alert('Sample data added! You can now explore the app features.');
+            }
+        }
+
+        // Uncomment next line to enable sample data button for demo
+        // addSampleData();
+    </script>
+</body>
+</html>
